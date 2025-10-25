@@ -1,0 +1,31 @@
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f9fafb" />
+      <stop offset="100%" stop-color="#e5e7eb" />
+    </linearGradient>
+    <style>
+      .title { font: 700 60px 'Segoe UI', 'Inter', sans-serif; fill: #111827; }
+      .subtitle { font: 400 30px 'Segoe UI', 'Inter', sans-serif; fill: #374151; }
+      .label { font: 600 26px 'Segoe UI', 'Inter', sans-serif; fill: #111827; }
+      .body { font: 400 22px 'Segoe UI', 'Inter', sans-serif; fill: #4b5563; }
+    </style>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)" rx="40" />
+  <rect x="60" y="60" width="1160" height="120" rx="24" fill="#111827" />
+  <text x="120" y="130" class="title">Tinkling Tales</text>
+  <text x="120" y="170" class="subtitle">Homepage preview — handcrafted jewellery store</text>
+  <rect x="60" y="210" width="540" height="430" rx="28" fill="#ffffff" stroke="#d1d5db" stroke-width="3" />
+  <rect x="640" y="210" width="580" height="220" rx="28" fill="#ffffff" stroke="#d1d5db" stroke-width="3" />
+  <rect x="640" y="470" width="580" height="170" rx="28" fill="#ffffff" stroke="#d1d5db" stroke-width="3" />
+  <text x="90" y="260" class="label">Hero product carousel</text>
+  <text x="90" y="305" class="body">Curated sarees with high-resolution imagery.</text>
+  <text x="90" y="345" class="body">Responsive, touch-friendly slider.</text>
+  <text x="670" y="260" class="label">Dynamic catalogue filters</text>
+  <text x="670" y="305" class="body">Search by colour, size, and price range.</text>
+  <text x="670" y="345" class="body">Instant results, no reloads.</text>
+  <text x="670" y="520" class="label">Integrated cart &amp; checkout</text>
+  <text x="670" y="565" class="body">Persistent cart, delivery options, and totals.</text>
+  <text x="670" y="605" class="body">Connected to Google Sheets via Apps Script.</text>
+</svg>
+

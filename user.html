@@ -611,7 +611,14 @@
 
                 const API_URL = "https://script.google.com/macros/s/AKfycbz6zTknbYJrN0n55iStUCX8_x6D8tAtFJc_TpHdHM5ClBeIeIkgXV_jY6L_tfLXJVFkXw/exec";
                 async function apiRequest(payload) {
-                  const res = await fetch(API_URL, { method:"POST", body: JSON.stringify(payload) });
+                  const res = await fetch(API_URL, {
+                    method:"POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                  });
+                  if (!res.ok) {
+                    throw new Error(`Request failed with status ${res.status}`);
+                  }
                   return res.json();
                 }
 
@@ -756,7 +763,10 @@
                     
                     try {
                       const res = await apiRequest({ action:"getOrders", userId:user.userId });
-                      allOrders = res || [];
+                      allOrders = (res && res.orders) || [];
+                      if (res && res.success === false) {
+                        throw new Error(res.error || 'Failed to load orders');
+                      }
                       visibleCount = 6;
                     } catch (error) {
                       ordersDiv.innerHTML = `

@@ -349,6 +349,12 @@
       const pwChecklist = document.getElementById("pwChecklist");
       const usernameInput = document.getElementById("username");
       const usernameError = document.getElementById("usernameError");
+      const fullNameInput = document.getElementById("fullname");
+      const emailInput = document.getElementById("email");
+      const phoneInput = document.getElementById("phone");
+      const addressInput = document.getElementById("address");
+      const securityQInput = document.getElementById("securityQ");
+      const securityAInput = document.getElementById("securityA");
       let mode = "login";
       let usernameTaken = false;
 
@@ -372,6 +378,7 @@
           toggleLink.textContent = "New here? Create account";
           pwChecklist.style.display = "none";
           usernameError.style.display = "none";
+          usernameTaken = false;
           // Update page title
           document.title = "Login — Tinkling Tales";
         }
@@ -412,7 +419,14 @@
       // API
       const API_URL = "https://script.google.com/macros/s/AKfycbz6zTknbYJrN0n55iStUCX8_x6D8tAtFJc_TpHdHM5ClBeIeIkgXV_jY6L_tfLXJVFkXw/exec";
       async function apiRequest(payload) {
-        const res = await fetch(API_URL, { method:"POST", body: JSON.stringify(payload) });
+        const res = await fetch(API_URL, {
+          method:"POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`);
+        }
         return res.json();
       }
 
@@ -444,18 +458,24 @@
           usernameTaken = false;
           return;
         }
-        const res = await apiRequest({ action: "checkUsername", username: val });
-        if (res.exists) {
-            usernameError.style.display = "block";
-            usernameTaken = true;
-        } else {
-            usernameError.style.display = "none";
-            usernameTaken = false;
+        try {
+          const res = await apiRequest({ action: "checkUsername", username: val });
+          if (res.exists) {
+              usernameError.style.display = "block";
+              usernameTaken = true;
+          } else {
+              usernameError.style.display = "none";
+              usernameTaken = false;
+          }
+        } catch (error) {
+          console.error("Username check failed", error);
+          usernameError.style.display = "none";
+          usernameTaken = false;
         }
-        });
-        
-        // form submit
-        form.addEventListener("submit", async e => {
+      });
+
+      // form submit
+      form.addEventListener("submit", async e => {
           e.preventDefault();
           const username = usernameInput.value.trim();
           const passwordHash = await sha256(pw.value);
@@ -465,8 +485,8 @@
           try {
             if (mode === "login") {
               const res = await apiRequest({ action: "login", username, passwordHash });
-              if (res.success) {
-                localStorage.setItem("user", JSON.stringify(res));
+              if (res.success && res.user) {
+                localStorage.setItem("user", JSON.stringify(res.user));
                 window.location.href = "user.html";
               } else alert(res.error || "Login failed");
             } else {
@@ -477,21 +497,53 @@
                 setButtonLoading(submitBtn, false);
                 return;
               }
-              
+
               if (usernameTaken) {
                 alert("This username is already taken. Please choose another.");
                 setButtonLoading(submitBtn, false);
                 return;
               }
-              
-              // ... rest of your existing signup code
+
+              const fullName = fullNameInput.value.trim();
+              const email = emailInput.value.trim();
+              const phone = phoneInput.value.trim();
+              const address = addressInput.value.trim();
+              const securityQuestion = securityQInput.value;
+              const securityAnswer = securityAInput.value.trim();
+
+              if (!fullName || !email || !securityQuestion || !securityAnswer) {
+                alert("Please complete all required signup fields.");
+                setButtonLoading(submitBtn, false);
+                return;
+              }
+
+              const res = await apiRequest({
+                action: "register",
+                username,
+                passwordHash,
+                fullName,
+                email,
+                phone,
+                address,
+                securityQuestion,
+                securityAnswer
+              });
+
+              if (res.success && res.user) {
+                localStorage.setItem("user", JSON.stringify(res.user));
+                const codeNote = res.verificationCode ? `\nVerification code: ${res.verificationCode}` : "";
+                alert((res.message || "Account created!") + codeNote);
+                window.location.href = "user.html";
+              } else {
+                alert(res.error || "Sign up failed. Please try again.");
+              }
             }
           } catch (error) {
             alert("Network error. Please check your connection and try again.");
           } finally {
             setButtonLoading(submitBtn, false);
           }
-        });
+      });
         
         // ===== FORGOT PASSWORD FUNCTIONALITY =====
         const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
